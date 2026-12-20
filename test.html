@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тест: огласовки</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+body{margin:0;padding:14px;background:#111;color:#eee;font:16px/1.4 system-ui,sans-serif}
+h1{font-size:19px;margin:4px 0 12px}
+button{font:inherit;width:100%;padding:14px;margin:6px 0;border-radius:12px;border:1px solid #3d6b57;background:#1d3a2f;color:#9fe3bd}
+button:disabled{opacity:.4}
+#st{min-height:1.4em;margin:10px 0;color:#bbb}
+#out{direction:rtl;text-align:right;font-family:'Amiri Quran',serif;font-size:32px;line-height:2.2;background:#1b1b1b;border-radius:12px;padding:14px;min-height:110px}
+small{color:#888}
+</style>
+</head>
+<body>
+<h1>Тест: выдаёт ли модель огласовки</h1>
+<button id="load">1. Загрузить модель (около 100 МБ, один раз)</button>
+<button id="rec" disabled>2. Начать запись</button>
+<div id="st"></div>
+<div id="out"></div>
+<p><small>Прочитайте вслух аят: الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ (аль-хамду лилляхи раббиль-‘аламин). Потом нажмите «Стоп». Если в тексте ниже над буквами видны значки огласовки, модель их выдаёт.</small></p>
+<script type="module">
+const $ = id => document.getElementById(id);
+const st = t => { $('st').textContent = t; };
+const errText = e => (e && e.message ? e.message : String(e));
+let asr = null, cx = null, stream = null, proc = null, chunks = [];
+
+function resample(x, from, to) {
+  if (from === to) return x;
+  const r = from / to, n = Math.floor(x.length / r), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const p = i * r, j = Math.floor(p), f = p - j;
+    y[i] = (x[j] || 0) * (1 - f) + (x[j + 1] || 0) * f;
+  }
+  return y;
+}
+
+$('load').onclick = async () => {
+  $('load').disabled = true;
+  try {
+    st('Загружаю библиотеку…');
+    const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0');
+    st('Загружаю модель… подождите (первый раз дольше всего)');
+    asr = await pipeline('automatic-speech-recognition', 'iqbalaesthetic/Basira', { device: 'wasm', dtype: 'q8' });
+    st('Модель готова. Нажмите «Начать запись».');
+    $('rec').disabled = false;
+  } catch (e) {
+    st('Ошибка загрузки: ' + errText(e));
+    $('load').disabled = false;
+  }
+};
+
+$('rec').onclick = async () => {
+  if (cx) return stopAndRecognize();
+  $('rec').disabled = true;
+  cx = new AudioContext({ sampleRate: 16000 });
+  cx.resume();
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false } });
+    const src = cx.createMediaStreamSource(stream);
+    proc = cx.createScriptProcessor(4096, 1, 1);
+    const mute = cx.createGain();
+    mute.gain.value = 0;
+    chunks = [];
+    proc.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    src.connect(proc);
+    proc.connect(mute);
+    mute.connect(cx.destination);
+    $('rec').textContent = '⏹ Стоп';
+    $('rec').disabled = false;
+    $('out').textContent = '';
+    st('Идёт запись… читайте аят, потом нажмите «Стоп»');
+  } catch (e) {
+    st('Не удалось начать запись: ' + errText(e));
+    cx.close();
+    cx = null;
+    $('rec').disabled = false;
+  }
+};
+
+async function stopAndRecognize() {
+  const rate = cx.sampleRate;
+  $('rec').disabled = true;
+  proc.disconnect();
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  await cx.close();
+  cx = null;
+  $('rec').textContent = '2. Начать запись';
+  const n = chunks.reduce((s, c) => s + c.length, 0), raw = new Float32Array(n);
+  let o = 0;
+  for (const c of chunks) { raw.set(c, o); o += c.length; }
+  chunks = [];
+  const audio = resample(raw, rate, 16000);
+  if (audio.length < 16000) {
+    st('Запись слишком короткая. Прочитайте аят полностью.');
+  } else {
+    st('Распознаю… на телефоне это может занять несколько секунд');
+    try {
+      const r = await asr(audio, { language: 'arabic', task: 'transcribe' });
+      $('out').textContent = r.text || '(пусто: ничего не распознано)';
+      st('Готово. Посмотрите, есть ли огласовки в тексте.');
+    } catch (e) {
+      st('Ошибка распознавания: ' + errText(e));
+    }
+  }
+  $('rec').disabled = false;
+}
+</script>
+</body>
+</html>
