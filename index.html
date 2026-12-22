@@ -1,0 +1,497 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Коран · чтение и проверка</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12261e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic&family=Scheherazade+New&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1a15;--c:#15271f;--b:#2a4a3d;--ac:#62b48f;--tx:#e8f1ec;--mu:#8ba79a;--ok:#1f6b47;--bad:#8a2d2d;--af:'Amiri Quran';--fs:30px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,select{font:inherit;color:var(--ac);background:var(--c);border:1px solid var(--b);border-radius:14px;padding:8px 12px;min-height:42px}
+button.on{background:var(--ac);color:#08140f;border-color:var(--ac)}
+.bar{position:sticky;top:0;z-index:5;background:#12261e;border-bottom:1px solid var(--b);padding:calc(8px + env(safe-area-inset-top)) 10px 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar h1{font-size:19px;margin:0;flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px}
+.row label{color:var(--mu);font-size:14px;display:flex;gap:6px;align-items:center}
+input[type=search]{width:100%;font:inherit;color:var(--tx);background:var(--c);border:1px solid var(--b);border-radius:14px;padding:11px 14px}
+.s{display:flex;gap:12px;align-items:center;padding:12px;border-bottom:1px solid #1d3329;cursor:pointer}
+.n,.vn{display:inline-grid;place-items:center;border:1px solid var(--b);border-radius:50%;color:var(--ac);font:14px system-ui}
+.n{min-width:38px;height:38px}.vn{min-width:30px;height:30px;vertical-align:middle;margin:0 6px;font-size:13px}
+.s b{flex:1;font-weight:500}.s small{display:block;color:var(--mu)}.s .a{font:22px var(--af)}
+.ay{padding:14px 12px 8px;border-bottom:1px solid #1d3329}
+.ar{direction:rtl;text-align:right;font-family:var(--af);font-size:var(--fs);line-height:2.1}
+.w{border-radius:8px;padding:0 3px;transition:background .15s}.w.ok{background:var(--ok)}.w.bad{background:var(--bad)}.w.cur{outline:2px solid var(--ac)}
+.hid .w:not(.ok):not(.bad),.hid .w:not(.ok):not(.bad) i{color:transparent;text-shadow:0 0 9px #6fb99a}
+.tools{display:flex;gap:6px;margin-top:6px}.tools button{padding:4px 10px;min-height:34px;font-size:14px}
+.bsm{text-align:center;font:26px var(--af);padding:14px;color:var(--ac)}
+dialog{background:#12261e;color:var(--tx);border:1px solid var(--b);border-radius:18px;width:min(92vw,420px);max-height:86vh;overflow:auto;padding:16px}dialog::backdrop{background:#000a}
+dialog label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}dialog select,dialog input{width:100%}
+.mu{color:var(--mu);padding:16px}
+i{font-style:normal}.t-h,.t-s,.t-l{color:#9bb0a6}.t-n{color:#f2a33a}.t-p{color:#e8832b}.t-m,.t-o{color:#ee5a3f}.t-q{color:#4fa8ea}.t-c,.t-f{color:#c98cf0}.t-w,.t-i,.t-a,.t-u,.t-d,.t-b{color:#5fd68c}.t-g{color:#36cdb5}
+.pg{direction:rtl;font-family:var(--af);padding:4px 8px;--lh:60px}
+.ln,.bn,.bm{height:var(--lh)}
+.ln{display:flex;justify-content:space-between;align-items:center;white-space:nowrap}.ln .w{padding:0 1px}
+.bn{display:grid;place-items:center;margin:2px 0;border:3px double var(--ac);border-radius:12px;color:var(--ac);background:#12261e}
+.bm{display:grid;place-items:center;color:var(--ac);font-size:.9em}
+.em{display:inline-grid;place-items:center;flex:none;min-width:1.6em;height:1.6em;border:1.5px solid var(--ac);border-radius:50%;color:var(--ac);font:.55em/1 system-ui}
+.ham_wasl,.slnt,.laam_shamsiyah{color:#9bb0a6}.madda_normal{color:#f2a33a}.madda_permissible{color:#e8832b}.madda_necessary,.madda_obligatory{color:#ee5a3f}.qalqalah{color:#4fa8ea}.ikhfa_shafawi,.ikhfa{color:#c98cf0}.idgham_shafawi,.iqlab,.idgham_ghunnah,.idgham_wo_ghunnah,.idgham_mutajanisayn,.idgham_mutaqaribayn{color:#5fd68c}.ghunnah{color:#36cdb5}
+#bb{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:8px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#12261e;border-top:1px solid var(--b)}
+#bb:empty{display:none}
+#bar{flex-wrap:nowrap}#pt{line-height:1.2;min-width:0}#pt small{display:block}
+.fab{width:64px;height:64px;border-radius:50%;font-size:28px;padding:0;background:#1f6b47;color:#fff;border:0;box-shadow:0 0 14px #4fd08a88}.fab.on{background:#c0392b;box-shadow:0 0 14px #ff6b6baa}
+.bn{height:calc(var(--lh) - 4px);margin:2px 0;font-size:1.3em}.bm{font-family:UthmanicHafs,var(--af);font-size:1.15em}
+.em{display:inline-block;border:0;border-radius:0;min-width:0;height:auto;font:1em/1 UthmanicHafs,'Amiri Quran',serif;color:var(--ac);flex:none}
+.g{display:inline-block}
+.hid .w:not(.ok):not(.bad){filter:blur(6px);opacity:.6;color:var(--tx);text-shadow:none}.hid .w:not(.ok):not(.bad) i{color:inherit;text-shadow:none}
+dialog input[type=checkbox]{width:auto}
+body.paper{--bg:#fbf8ef;--c:#f3ecd9;--b:#d3c9ad;--ac:#2f6b4f;--tx:#1b1b1b;--mu:#7b7460;--ok:#c3e8cc;--bad:#f7c1bb;--bar:#2f6b4f}
+body.paper .bar,body.paper #bb{background:var(--bar);border-color:#245540}
+body.paper .bar h1,body.paper #pt,body.paper #pt small{color:#fff}
+body.paper .s,body.paper .ay{border-color:var(--b)}
+body.paper dialog{background:#fbf8ef;color:#1b1b1b}
+body.paper .fab{background:#fff;color:#2f6b4f;box-shadow:0 2px 10px #0005}body.paper .fab.on{background:#c0392b;color:#fff}
+.bn{position:relative;display:grid;place-items:center;border:0;border-radius:0;background:none;color:var(--tx);margin:2px 0}
+.bn .sn{position:relative;font-size:1.1em;line-height:1}
+.bm{display:flex;justify-content:center;align-items:center;gap:.3em;direction:rtl;color:var(--tx)}
+.em{color:var(--tx)}
+:root{--warn:#7a5413}body.paper{--warn:#f6d08a}
+.w.hk{background:var(--warn)}
+#st{position:fixed;left:10px;right:10px;bottom:calc(var(--bbh,84px) + 8px);z-index:7;background:#000c;color:#fff;border-radius:12px;padding:8px 12px;font-size:14px;text-align:center;pointer-events:none}
+#st:empty{display:none}
+dialog input[type=text]{font:inherit;color:var(--tx);background:var(--c);border:1px solid var(--b);border-radius:12px;padding:9px 12px}
+</style></head><body><div class="bar" id="bar"></div><main id="app"></main><div id="bb"></div><div id="st"></div><dialog id="dg"></dialog>
+<script type="text/plain" id="wk">
+import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0';
+let asr = null, loading = null;
+const prog = p => { if (p && p.status === 'progress') self.postMessage({ type: 'progress', pct: Math.round(p.progress || 0) }); };
+const errText = e => ((e && e.message) || String(e)).replace(/\s+/g, ' ').slice(0, 220);
+async function gpuOK() {
+  try {
+    if (!navigator.gpu) return false;
+    const ad = await navigator.gpu.requestAdapter();
+    return !!ad && ad.features.has('shader-f16');
+  } catch (e) { return false; }
+}
+const GPU_TRIES = [
+  { name: 'fp16', dtype: 'fp16' },
+  { name: 'q4', dtype: 'q4' },
+  { name: 'энкодер fp16 + декодер q4', dtype: { encoder_model: 'fp16', decoder_model_merged: 'q4' } }
+];
+function load() {
+  if (asr) return Promise.resolve(asr);
+  if (!loading) loading = (async () => {
+    let p = null, backend = 'wasm', dtype = 'q8', note = '';
+    if (await gpuOK()) {
+      for (const t of GPU_TRIES) {
+        try {
+          p = await pipeline('automatic-speech-recognition', 'iqbalaesthetic/Basira', { device: 'webgpu', dtype: t.dtype, progress_callback: prog });
+          backend = 'webgpu'; dtype = t.name;
+          break;
+        } catch (e) {
+          p = null;
+          note = errText(e);
+          self.postMessage({ type: 'attempt', text: t.name + ': ' + note });
+        }
+      }
+    } else {
+      note = 'WebGPU недоступен в этом браузере';
+    }
+    if (!p) p = await pipeline('automatic-speech-recognition', 'iqbalaesthetic/Basira', { device: 'wasm', dtype: 'q8', progress_callback: prog });
+    asr = p;
+    self.postMessage({ type: 'info', backend, dtype, note });
+    if (backend == 'webgpu') {
+      // the first real run compiles the GPU programs and is much slower, so do one short run now
+      self.postMessage({ type: 'warm' });
+      try { await p(new Float32Array(16000).map(() => (Math.random() - 0.5) * 0.02), { max_new_tokens: 16 }); } catch (e) {}
+    }
+    return p;
+  })().catch(e => { loading = null; throw e; });
+  return loading;
+}
+self.onmessage = async e => {
+  const { id, type, audio } = e.data;
+  try {
+    const p = await load();
+    if (type === 'run') {
+      const t0 = performance.now();
+      const r = await p(audio);
+      self.postMessage({ id, ok: true, text: (r && r.text) || '', ms: Math.round(performance.now() - t0) });
+    } else {
+      self.postMessage({ id, ok: true });
+    }
+  } catch (err) {
+    self.postMessage({ id, ok: false, error: (err && err.message) || String(err) });
+  }
+};
+</script>
+<script>
+const $=s=>document.querySelector(s),E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const L=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},V=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const S={ed:'v4',th:'paper',mode:'chrome',srv:'',hk:1,dbg:1,font:'Amiri Quran',size:30,rec:'Alafasy_128kbps',snd:'beep',vol:.5,rep:1,spd:1,seq:0,self:0,...L('q.set',{})},save=()=>V('q.set',S);
+const RC=[['Alafasy_128kbps','Мишари аль-Афаси'],['Husary_128kbps','Махмуд аль-Хусари'],['Abdul_Basit_Murattal_192kbps','Абдульбасит'],['Minshawy_Murattal_128kbps','аль-Миншави'],['Abdurrahmaan_As-Sudais_192kbps','ас-Судайс'],['Saood_ash-Shuraym_128kbps','аш-Шурайм'],['MaherAlMuaiqly128kbps','Махир аль-Муайкили'],['Hudhaify_128kbps','аль-Худайфи']];
+const ED=[['v4','Таджвид (цветной)'],['v2','Мединский мусхаф'],['u','Простой шрифт']];
+const SP=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
+const FT=['Amiri Quran','Scheherazade New','Noto Naskh Arabic'].map(x=>[x,x]);
+const SN=[['beep','Бип'],['tick','Тик'],['bell','Колокольчик'],['buzz','Гудок'],['drop','Падение'],['off','Без звука']];
+const opt=(a,v)=>a.map(([k,t])=>`<option value="${k}"${k==v?' selected':''}>${t}</option>`).join('');
+const BM=new Set(L('q.bm',[])),MM=new Set(L('q.mem',[])),tog=(s,k,key)=>{s.has(k)?s.delete(k):s.add(k);V(key,[...s])};
+const strip=s=>s.replace(/\[[a-z](?::\d+)?\[([^\]]*)\]/g,'$1');
+const norm=s=>s.replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064A]/g,'');
+const lev=(a,b)=>{let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=q}return p[b.length]};
+const sim=(a,b)=>{if(!a||!b)return 0;let s=1-lev(a,b)/Math.max(a.length,b.length);const x=a.replace(/[اوي]/g,''),y=b.replace(/[اوي]/g,'');if(x.length>2&&y.length>2)s=Math.max(s,1-lev(x,y)/Math.max(x.length,y.length));return s};
+const fz=s=>String(s).toLowerCase().replace(/[-'’\s]/g,'').replace(/(.)\1/g,'$1');
+let AC;const ctx=()=>{AC=AC||new(window.AudioContext||webkitAudioContext);AC.resume()};
+const tone=(f,d,t='sine',f2)=>{ctx();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);f2&&o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(Math.max(S.vol,.01),n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start();o.stop(n+d)};
+const P={beep:()=>tone(520,.18),tick:()=>tone(1400,.06,'triangle'),bell:()=>tone(880,.5),buzz:()=>tone(160,.2,'square'),drop:()=>tone(700,.25,'sine',200)},play=n=>P[n]&&P[n]();
+const css=()=>{const r=document.documentElement.style;r.setProperty('--af',`'${S.font}'`);r.setProperty('--fs',S.size+'px')};
+const api=u=>fetch('https://api.alquran.cloud/v1/'+u).then(r=>r.json()).then(j=>{if(j.code!=200)throw 0;return j.data});
+let SUR;const surahs=async()=>SUR||(SUR=await api('surah'));
+let pg=0,hide=0,VK=[],A=[],W=[],first=[],pos=0,ay=-1,on=0,rec,base=0,lastP=0,played=0,pl=null,sa=-1,dp;
+const au=new Audio(),url=i=>{const[x,y]=VK[i].split(':');return`https://everyayah.com/data/${S.rec}/${x.padStart(3,0)}${y.padStart(3,0)}.mp3`};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=$('#inst');if(b)b.hidden=0});
+function bindBar(){$('#gs').onclick=settings;const b=$('#inst');if(b){b.hidden=!dp;b.onclick=()=>dp&&dp.prompt()}}
+const stopAll=()=>{stopMic();stopAudio()};
+async function home(){
+ stopAll();pg=0;$('#bb').innerHTML='';const app=$('#app');app.className='';app.style.paddingBottom='0';
+ $('#bar').innerHTML='<h1>📖 Коран</h1><button id="inst" hidden>Установить</button><button id="gs">⚙</button>';bindBar();
+ app.innerHTML='<p class="mu">Загрузка…</p>';let list;
+ try{list=await surahs()}catch{app.innerHTML='<p class="mu">Нет соединения. <button id="rt">Повторить</button></p>';$('#rt').onclick=home;return}
+ app.innerHTML='<div class="row"><input type="search" id="q" placeholder="Поиск суры: название или номер"></div>';
+ const l=L('q.last',null);
+ if(l){const q=l.p||SP[l.s-1],b=E('div','row',`<button>▶ Продолжить: страница ${q}</button>`);b.onclick=()=>openPage(q);app.append(b)}
+ const box=E('div');app.append(box);
+ const draw=f=>{box.innerHTML='';list.filter(x=>!f||fz(x.number+x.englishName).includes(f)).forEach(x=>{const r=E('div','s',`<span class="n">${x.number}</span><b>${x.englishName}<small>${x.numberOfAyahs} аятов</small></b><span class="a">${x.name.replace(/^\S+\s/,'')}</span>`);r.onclick=()=>openPage(SP[x.number-1]);box.append(r)})};
+ draw();$('#q').oninput=e=>draw(fz(e.target.value))}
+function setPos(p,sc){
+ W[pos]&&W[pos].el.classList.remove('cur');pos=Math.max(0,Math.min(p,W.length));const w=W[pos];
+ if(w){w.el.classList.add('cur');if(w.a!=ay){ay=w.a;if(sc)w.el.scrollIntoView({block:'center',behavior:'smooth'})}}}
+const FF={},CDN='https://verses.quran.foundation/fonts/quran/';
+const ldf=(k,u)=>FF[k]||(FF[k]=(async()=>{const f=new FontFace(k,`url(${u})`);f.display='block';await f.load();document.fonts.add(f);return 1})().catch(()=>0));
+async function pageData(n,md){
+ const B=`https://api.quran.com/api/v4/verses/by_page/${n}?words=true&per_page=50&word_fields=`,
+  g=async u=>{try{const d=await fetch(u).then(r=>r.json());return d.verses&&d.verses.length?d:0}catch{return 0}};
+ for(const[v,id]of md=='v4'?[['v4',19],['v2',1]]:md=='v2'?[['v2',1]]:[]){
+  const d=await g(B+`text_uthmani,text_qpc_hafs,code_v2,line_number,page_number&mushaf=${id}`);
+  if(d&&d.verses.some(x=>x.words.some(w=>w.code_v2))){d.q=1;d.ver=v;return d}}
+ const d=await g(B+'text_uthmani,line_number');if(d)return d;
+ const a=await api(`page/${n}/quran-uthmani`);
+ const vs=a.ayahs.map(y=>{let t=y.text.trim().split(/\s+/),k=y.surah.number;if(k!=1&&k!=9&&y.numberInSurah==1&&norm(t.slice(0,4).join(''))=='بسماللهالرحمنالرحيم')t=t.slice(4);
+  const ws=t.map((x,i)=>({position:i+1,char_type_name:'word',text_uthmani:x}));ws.push({char_type_name:'end'});
+  return{verse_key:k+':'+y.numberInSurah,verse_number:y.numberInSurah,juz_number:y.juz,words:ws}});
+ const al=vs.flatMap(v=>v.words);al.forEach((w,i)=>w.line_number=1+Math.floor(i*13/al.length));
+ return{verses:vs}}
+function fit(el){
+ const lh=(innerHeight-$('#bar').offsetHeight-$('#bb').offsetHeight-8)/15,rs=[...el.querySelectorAll('.ln')],sw=r=>[...r.children].reduce((a,c)=>a+c.offsetWidth,0);
+ let f=Math.min(46,lh/1.5);el.style.fontSize=f+'px';
+ while(f>10&&rs.some(r=>sw(r)+r.children.length*3>r.clientWidth))el.style.fontSize=(f-=.5)+'px';
+ el.style.setProperty('--lh',lh+'px');
+ rs.forEach(r=>{if(sw(r)<r.clientWidth*.7){r.style.justifyContent='center';r.style.gap='.4em'}})}
+const BS={};
+const pal=x=>{if(!FF['pal'+x]){FF['pal'+x]=1;document.head.insertAdjacentHTML('beforeend',`<style>@font-palette-values --l${x}{font-family:p${x}-v4;base-palette:0}@font-palette-values --d${x}{font-family:p${x}-v4;base-palette:1}</style>`)}};
+async function bsmGlyphs(ver,dk){
+ if(!BS[ver]){
+  const ok=await ldf(`p1-${ver}`,CDN+'hafs/'+(ver=='v4'?'v4/colrv1':'v2')+'/woff2/p1.woff2');if(!ok)return'';
+  const d=await fetch('https://api.quran.com/api/v4/verses/by_key/1:1?words=true&word_fields=code_v2').then(r=>r.json());
+  const c=d.verse.words.filter(w=>w.char_type_name!='end').map(w=>w.code_v2);if(!c.length||!c.every(Boolean))return'';
+  BS[ver]=c;if(ver=='v4')pal(1)}
+ return BS[ver].map(c=>`<span style="font-family:p1-${ver}${ver=='v4'?';font-palette:--'+(dk?'d':'l')+'1':''}">${c}</span>`).join('')}
+const BN=h=>`<svg viewBox="0 0 600 60" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%"><defs><pattern id="ap" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 7q3.5-7 7 0t7 0M0 14q3.5-7 7 0t7 0" fill="none" stroke="currentColor" stroke-width="1"/></pattern></defs><rect x="2" y="2" width="596" height="56" fill="none" stroke="currentColor" stroke-width="3"/><rect x="8" y="8" width="584" height="44" fill="url(#ap)" stroke="currentColor" stroke-width="1.5"/><rect x="150" y="6" width="300" height="48" rx="24" style="fill:var(--bg)" stroke="currentColor" stroke-width="2.5"/><g style="fill:var(--bg)" stroke="currentColor"><circle cx="105" cy="30" r="17" stroke-width="2"/><circle cx="495" cy="30" r="17" stroke-width="2"/></g><g fill="none" stroke="currentColor"><circle cx="105" cy="30" r="10"/><circle cx="495" cy="30" r="10"/></g></svg>${h}`;
+async function openPage(p,keep){
+ if(!keep)stopAll();
+ pg=Math.max(1,Math.min(604,+p||1));ay=-1;pos=0;first=[];W=[];VK=[];A=VK;
+ const app=$('#app'),md=S.ed=='v2'?'v2':(S.ed=='u'||S.ed=='plain')?'u':'v4',dk=S.th=='dark';
+ app.className=hide?'hid':'';if(!keep)app.innerHTML='<p class="mu">Загрузка…</p>';
+ $('#bar').innerHTML='<button id="bk">☰</button><div id="pt" style="flex:1"></div><button id="pb"></button><button id="gs">⚙</button>';
+ $('#bb').innerHTML=`<button id="hd"${hide?' class="on"':''}>👁</button><button id="pl">▶</button><button id="sm">Итог</button><span style="flex:1"></span><button id="pv">⏮</button><button id="nx">⏭</button><button id="mic" class="fab${on?' on':''}">${on?'⏹':'🎤'}</button>`;
+ bindBar();$('#bk').onclick=home;$('#mic').onclick=mic;$('#sm').onclick=summary;
+ $('#hd').onclick=e=>{hide=!hide;e.target.classList.toggle('on',hide);app.classList.toggle('hid',hide)};
+ $('#pv').onclick=()=>openPage(pg-1);$('#nx').onclick=()=>openPage(pg+1);
+ $('#pl').onclick=()=>pl?stopAudio():listen(Math.max(ay,0));
+ const pb=$('#pb'),bm=()=>pb.textContent=BM.has('p'+pg)?'★':'☆';bm();pb.onclick=()=>{tog(BM,'p'+pg,'q.bm');bm()};
+ let d,all;
+ try{[all,d]=await Promise.all([surahs(),pageData(pg,md)])}catch{app.innerHTML='<p class="mu">Не удалось загрузить страницу (нужен интернет). <button id="rt">Повторить</button></p>';$('#rt').onclick=()=>openPage(pg);return}
+ const ver=d.ver,v4=ver=='v4',ps=new Set();
+ if(d.q){d.verses.forEach(v=>v.words.forEach(w=>ps.add(w.page_number||pg)));
+  const rs=await Promise.all([...ps].map(x=>ldf(`p${x}-${ver}`,CDN+'hafs/'+(v4?'v4/colrv1':'v2')+`/woff2/p${x}.woff2`)));
+  if(rs.includes(0))d.q=0;else if(v4)ps.forEach(pal)}
+ const uf=await ldf('UthmanicHafs',CDN+'hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2'),sn=await ldf('surahnames',CDN+'surah-names/v1/sura_names.woff2');
+ let bsm='<span style="font-family:UthmanicHafs,var(--af)">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</span>';
+ if(d.q&&d.verses.some(v=>v.verse_number==1&&!/^(1|9):/.test(v.verse_key))){try{bsm=await bsmGlyphs(ver,dk)||bsm}catch{}}
+ const rows=[];let key=null;
+ d.verses.forEach((v,vi)=>{
+  VK[vi]=v.verse_key;first[vi]=W.length;
+  v.words.forEach(w=>{
+   const k=(w.page_number||0)+':'+(w.line_number||0);
+   if(k!=key){rows.push([]);key=k}
+   const row=rows[rows.length-1];
+   if(w.char_type_name=='end'){row.push({e:(d.q&&uf&&w.text_qpc_hafs)||v.verse_number.toLocaleString('ar-EG')});return}
+   const x=w.page_number||pg,t=w.text_uthmani||'',s=E('span','w'),n=norm(t);
+   if(d.q){s.style.fontFamily=`p${x}-${ver}`;if(v4)s.style.fontPalette=`--${dk?'d':'l'}${x}`;s.innerHTML=w.code_v2}else s.textContent=t;
+   if(n&&(!w.char_type_name||w.char_type_name=='word')){s.dataset.i=W.length;W.push({n,el:s,a:vi,t,p:w.position})}else s.className='g';
+   row.push({s,st:v.verse_number==1&&w.position==1?+v.verse_key.split(':')[0]:0})})});
+ const el=E('div','pg');
+ rows.forEach(it=>{
+  const n=it[0].st;
+  if(n){el.append(E('div','bn',BN(sn?`<span class="sn" style="font-family:surahnames">${String(n).padStart(3,0)}</span>`:`<span class="sn">${all[n-1].name}</span>`)));if(n!=1&&n!=9)el.append(E('div','bm',bsm))}
+  const r=E('div','ln');it.forEach(x=>r.append(x.s||E('span','em',x.e)));el.append(r)});
+ app.innerHTML='';app.append(el);
+ const m=all[+VK[0].split(':')[0]-1];
+ $('#pt').innerHTML=`<b>${m.englishName}</b><small class="mu" style="padding:0">стр. ${pg} · джуз ${d.verses[0].juz_number||''}${d.q?'':' · запасной шрифт'}</small>`;
+ $('#pt').onclick=()=>{const q=+prompt('Номер страницы (1–604)',pg);if(q)openPage(q)};
+ let x0,y0;el.onclick=e=>{const w=e.target.closest('.w');if(!w)return;const i=+w.dataset.i,x=W[i];
+ if(w.classList.contains('bad')||w.classList.contains('hk')){stat('Верно: <span dir="rtl" style="font-family:var(--af);font-size:20px">'+x.t+'</span> '+(x.note?'<br><small>'+x.note+'</small>':x.h?'— вы: <span dir="rtl" style="font-family:var(--af);font-size:18px">'+x.h+'</span>':'— не услышано'),8000);return}
+ setPos(i);if(on&&SA){base=pos;lastP=pos;played=0;skipTok=0;lastT=[];lastR=[];reseg(SA)}else if(on&&rec)rec.abort()};
+ el.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+ el.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>80&&Math.abs(dy)<50)openPage(pg+(dx>0?1:-1))};
+ app.style.paddingBottom=$('#bb').offsetHeight+'px';document.documentElement.style.setProperty('--bbh',$('#bb').offsetHeight+'px');
+ await document.fonts.ready;fit(el);setPos(0);V('q.last',{p:pg});scrollTo(0,0);loadQ().catch(()=>{})}
+function align(b,T,tent){
+ let p=b;const m={},pr={},hr={};
+ for(let i=0;i<T.length&&p<W.length;i++){
+  const t=T[i],last=tent&&i==T.length-1;let h=-1;
+  for(let k=0;k<4&&p+k<W.length;k++)if(sim(t,W[p+k].n)>=.7){h=k;break}
+  if(h>=0){for(let k=0;k<h;k++)m[p+k]='bad';m[p+h]='ok';pr[p+h]=i;p+=h+1;continue}
+  if(p+1<W.length&&sim(t,W[p].n+W[p+1].n)>=.8){m[p]=m[p+1]='ok';p+=2;continue}
+  if(i+1<T.length&&sim(t+T[i+1],W[p].n)>=.8){m[p]='ok';p++;i++;continue}
+  if(!last){m[p]='bad';hr[p]=i}}
+ return{p,m,pr,hr}}
+let locked=0,busy=0,lastT=[],lastR=[],lastF=1,skipTok=0,QD=0,QP,SA=null;
+const loadQ=()=>QP||(QP=(async()=>{
+ const d=await api('quran/quran-simple-clean'),n=[],m=[];
+ d.surahs.forEach(s=>s.ayahs.forEach(y=>{let t=y.text.trim().split(/\s+/);
+  if(s.number!=1&&s.number!=9&&y.numberInSurah==1&&norm(t.slice(0,4).join(''))=='بسماللهالرحمنالرحيم')t=t.slice(4);
+  t.forEach((w,i)=>{n.push(norm(w));m.push([s.number,y.numberInSurah,i,y.page])})}));
+ return QD={n,m}})().catch(e=>{QP=0;throw e}));
+function find(T){
+ const{n}=QD,K=Math.min(T.length,6);let b=0,bi=-1,tie=0;
+ for(let i=0;i<n.length-K;i++){
+  if(sim(T[0],n[i])<.7&&sim(T[1],n[i+1])<.7)continue;
+  let c=0;for(let k=0;k<K;k++)if(sim(T[k],n[i+k])>=.7)c++;
+  if(c>b){b=c;bi=i;tie=0}else if(c==b&&c)tie++}
+ return{b,bi,tie,K}}
+function evalT(T0,fin,R0){
+ R0=R0||lastR;let T=T0.slice(skipTok),R=R0.slice(skipTok);
+ const bs=['بسم','الله','الرحمن','الرحيم'];let k=0;while(k<4&&k<T.length&&sim(T[k],bs[k])>=.7)k++;
+ if(k>=2&&!(W[base]&&sim(W[base].n,'بسم')>=.7)){T=T.slice(k);R=R.slice(k)}
+ if(!locked){
+  if(T.length<2||!W.length)return;
+  if(sim(T[0],(W[pos]||{n:''}).n)>=.7&&sim(T[1],(W[pos+1]||{n:''}).n)>=.7)locked=1;
+  else{if(fin&&T.length>=3&&QD){const f=find(T);if(f.b>=Math.max(3,f.K-1)&&(!f.tie||f.K>=6))jump(f.bi)}return}}
+ track(T,fin,R)}
+async function jump(i){
+ const[s,a,w,p]=QD.m[i];busy=1;
+ try{
+  if(p!=pg)await openPage(p,1);
+  const vi=VK.indexOf(s+':'+a);
+  if(vi>=0){const e=(first[vi+1]??W.length)-1;setPos(Math.min(first[vi]+w,e));base=pos;lastP=pos;played=0;skipTok=0;locked=1}
+ }catch{}
+ busy=0;if(locked)evalT(lastT,lastF)}
+async function turn(){
+ if(pg>=604){stopMic();summary();return}
+ busy=1;skipTok=lastT.length;
+ try{await openPage(pg+1,1);base=0;lastP=0;played=0;locked=1;if(SA){skipTok=0;lastT=[];lastR=[];reseg(SA)}}catch{}
+ busy=0}
+function track(T,fin,R){
+ const r=align(base,T,!fin);if(S.mode=='server'&&!fin)for(const i in r.m)if(r.m[i]!='ok')delete r.m[i];
+ for(let i=base;i<=Math.max(lastP,r.p)+1&&i<W.length;i++)W[i].el.classList.remove('ok','bad','hk');
+ let nb=0;for(const i in r.m){let c=r.m[i];if(c=='ok'&&S.hk&&R&&r.pr[i]!=null&&(fin||S.mode!='server')&&hk(W[i].t,R[r.pr[i]])){c='hk';W[i].h=R[r.pr[i]]}else if(c=='bad')W[i].h=R&&r.hr[i]!=null?R[r.hr[i]]:'';if(c=='ok'&&W[i].hk)c='hk';W[i].el.classList.add(c);if(c!='ok')nb++}
+ if(nb>played){play(S.snd);played=nb;if(SA)SA.mute=Date.now()+700}
+ lastP=r.p;setPos(r.p);
+ if(sa>=0&&(r.p>=W.length||W[r.p].a!=sa)){const nx=sa+1;sa=-1;stopMic();if(S.seq&&nx<A.length)listen(nx);else summary();return}
+ if(r.p>=W.length)turn()}
+function mic(){
+ if(on)return stopMic();if(!W.length)return;
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(S.mode=='chrome'&&!R)return alert('Этот браузер не умеет распознавать речь. Откройте приложение в Chrome.');
+ if(S.mode=='hybrid'&&!R)return alert('Для режима «Быстро + огласовки» нужен Chrome.');
+ stopAudio();ctx();on=1;locked=0;busy=0;HYB=S.mode=='hybrid'?1:0;W.forEach(w=>{w.hk=false});
+ $('#mic').classList.add('on');$('#mic').textContent='⏹';loadQ().catch(()=>{});
+ if((S.mode=='server'||S.mode=='hisn')&&!S.srv){stopMic();return alert('Сначала откройте приложение по кнопке из блокнота Colab (или вставьте адрес сервера в настройках).')}
+ if(S.mode=='phone'||S.mode=='server'||S.mode=='hisn'){runSrv().catch(()=>stopMic());return}
+ if(S.mode=='hybrid'){run(R);runSrv().catch(()=>stopMic());return}
+ run(R)}
+function run(R){
+ if(!on)return;base=pos;lastP=pos;played=0;skipTok=0;lastT=[];lastR=[];rec=new R();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;
+ rec.onresult=ev=>{
+  const ps=[];let fin=1;
+  for(let i=0;i<ev.results.length;i++){const t=ev.results[i][0].transcript,l=ps.length-1;fin=ev.results[i].isFinal;l>=0&&t.startsWith(ps[l])?ps[l]=t:ps.push(t)}
+  const raw=ps.join(' ').split(/\s+/).filter(x=>norm(x));lastR=raw;lastT=raw.map(norm);lastF=fin;
+  if(!busy)evalT(lastT,fin,lastR)};
+ rec.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error)){stopMic();alert('Нет доступа к микрофону. Разрешите его в настройках сайта.')}else if(e.error=='network'){stopMic();alert('Для распознавания нужен интернет.')}};
+ rec.onend=()=>on&&setTimeout(()=>run(R),150);
+ try{rec.start()}catch{}}
+function stopMic(){on=0;stopSrv();try{rec&&rec.abort()}catch{}const b=$('#mic');if(b){b.classList.remove('on');b.textContent='🎤'}}
+function stat(h,ms){const e=$('#st');if(!e)return;e.innerHTML=h;clearTimeout(e._t);if(ms)e._t=setTimeout(()=>{e.innerHTML=''},ms)}
+const VW=/[\u064B-\u0650]/g,vsig=s=>(s.replace(/آ/g,'ءَا').replace(/[\u0640\u06D6-\u06ED]/g,'').replace(/\u064E(?=[\u0627\u0670])/g,'').match(VW)||[]).join('');
+const hk=(a,b)=>!!b&&/[\u064B-\u0652]/.test(b)&&vsig(a).slice(0,-1)!==vsig(b).slice(0,-1);
+let ASRW=null,ASRP={},ASRN=0,LMP=null,ASRBACK=null,ASRDT=null,ASRNOTE='';
+function asrWorker(){
+ if(ASRW)return ASRW;
+ ASRW=new Worker(URL.createObjectURL(new Blob([document.getElementById('wk').textContent],{type:'text/javascript'})),{type:'module'});
+ ASRW.onmessage=e=>{
+ if(e.data.type=='warm'){stat('Прогреваю распознавание на видеочипе (несколько секунд)…');return}
+ if(e.data.type=='progress'){stat('Скачиваю модель на телефон: '+e.data.pct+'%');return}
+ if(e.data.type=='attempt'){ASRNOTE=e.data.text;stat('Видеочип не запустил модель ('+e.data.text+'). Пробую другой вариант…',9000);return}
+ if(e.data.type=='info'){ASRBACK=e.data.backend;ASRDT=e.data.dtype||null;if(e.data.note)ASRNOTE=e.data.note;
+  stat(ASRBACK=='webgpu'?'Распознавание на телефоне: видеочип ('+ASRDT+')':'Распознавание на телефоне: процессор (медленно)',4000);return}
+ const f=ASRP[e.data.id];if(!f)return;delete ASRP[e.data.id];e.data.ok?f.res(e.data):f.rej(new Error(e.data.error))};
+ ASRW.onerror=()=>{const err=new Error('фоновое распознавание остановилось, попробуйте ещё раз');Object.values(ASRP).forEach(f=>f.rej(err));ASRP={};ASRW=null};
+ return ASRW}
+function asrCall(msg,audio){
+ const id=++ASRN,w=asrWorker();
+ return new Promise((res,rej)=>{ASRP[id]={res,rej};w.postMessage(Object.assign({id},msg,audio?{audio}:{}),audio?[audio.buffer]:[])})}
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('слишком долго, попробуйте ещё раз')),ms))]);
+function loadLocal(){
+ if(!LMP){stat('Готовлю распознавание на телефоне…');LMP=tmo(asrCall({type:'load'}),240000).then(()=>{stat('Распознавание на телефоне готово',2500);return true}).catch(e=>{LMP=null;throw e})}
+ return LMP}
+function pcm16(a){
+ const sr=a.cx.sampleRate,all=new Float32Array(a.n);let o=0;for(const c of a.ch){all.set(c,o);o+=c.length}
+ const k=sr/16000,m=Math.floor(a.n/k),s0=Math.max(0,m-28*16000),out=new Int16Array(m-s0);
+ for(let i=s0;i<m;i++){const x=i*k,j=x|0,f=x-j,v=(all[j]||0)*(1-f)+(all[j+1]||0)*f;out[i-s0]=Math.max(-1,Math.min(1,v))*32767}
+ return out.buffer}
+function pcm32(a){
+ const sr=a.cx.sampleRate,all=new Float32Array(a.n);let o=0;for(const c of a.ch){all.set(c,o);o+=c.length}
+ const k=sr/16000,m=Math.floor(a.n/k),s0=Math.max(0,m-28*16000),out=new Float32Array(m-s0);
+ for(let i=s0;i<m;i++){const x=i*k,j=x|0,f=x-j;out[i-s0]=(all[j]||0)*(1-f)+(all[j+1]||0)*f}
+ return out}
+function reseg(a){a.pv=[];a.st=[];a.seg++;a.ch=a.ch.slice(a.snapCh||0);a.n=a.ch.reduce((s,c)=>s+c.length,0);a.sent=a.n;a.snapCh=0;a.sp=0;a.sil=0;a.want=0;a.base=pos}
+async function srvSend(fin){
+ const a=SA;if(!a||!on)return;if(a.inf){if(fin)a.pend=1;return}
+ fin=fin||a.n/a.cx.sampleRate>20;
+ a.inf=1;a.sent=a.n;a.snapCh=a.ch.length;const sg=a.seg,c=new AbortController(),tm=setTimeout(()=>c.abort(),40000);
+ try{
+  let tx='',ms=0;
+  if(S.mode=='hisn'){
+   const vi=W[base]?W[base].a:0,pp=(W[base]&&W[base].p)||1,q=new URLSearchParams({k:VK[vi]||'1:1',w:pp-1,f:fin?1:0,n:Math.min(40,W.length-base)});
+   const r=await fetch(a.url+'/check?'+q,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:pcm16(a),signal:c.signal}),j=await r.json();
+   if(SA!==a||sg!=a.seg||!on)return;
+   if(j.loading){stat(j.err?'Сервер: '+j.err:'Сервер ещё загружает модель, подождите минуту',5000);return}
+   if(j.err){stat('Сервер: '+j.err,7000);return}
+   if(S.dbg)stat('слов услышано: '+(j.k||0)+(j.ms?' <small style="color:#9a9">'+j.ms+' мс · сервер</small>':''));
+   hisnApply(j,fin,a);
+   if(fin&&!busy){base=pos;lastP=pos;played=0;skipTok=0;lastT=[];lastR=[];reseg(a)}
+   return}
+  if(S.mode!='server'){
+   const r=await tmo(asrCall({type:'run'},pcm32(a)),120000);
+   if(SA!==a||sg!=a.seg||!on)return;
+   tx=(r&&r.text)||'';ms=r.ms||0;
+  }else{
+   const r=await fetch(a.url+'/transcribe?f='+(fin?1:0),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:pcm16(a),signal:c.signal}),j=await r.json();
+   if(SA!==a||sg!=a.seg||!on)return;
+   if(j.loading){stat('Сервер ещё загружает модель, подождите минуту',4000);return}
+   tx=j.text||'';ms=j.ms||0;a.lab=j.m||'';
+  }
+  if(S.dbg)stat('<span dir="rtl" style="font-family:var(--af);font-size:18px">'+(tx||'…')+'</span>'+(ms?' <small style="color:#9a9">'+ms+' мс · '+(S.mode=='server'?'сервер '+(a.lab||''):ASRBACK=='webgpu'?'видеочип':'процессор')+'</small>':''));
+  if(HYB){
+   if(tx)applyHk(tx,a.base);
+   if(fin&&!busy)reseg(a);
+  }else{
+   let raw=tx.split(/\s+/).filter(x=>norm(x)),skip=0;
+   if(S.mode=='server'&&locked){
+    const bw=[];for(let k=base;k<Math.min(W.length,base+12);k++)bw.push(W[k].n);
+    const hit=raw.filter(t=>bw.some(w=>sim(norm(t),w)>=.6)).length;
+    if(!hit||hit*4<raw.length)skip=1;
+    else if(fin)a.st=[];
+    else{const c=raw.slice(0,-1);if(c.length>=(a.st||[]).length)a.st=c;raw=a.st}}
+   lastR=raw;lastT=raw.map(norm);lastF=fin;
+   if(!busy&&!skip)evalT(lastT,fin,lastR);
+   if(fin&&!busy&&(locked||!tx)){base=pos;lastP=pos;played=0;skipTok=0;lastT=[];lastR=[];reseg(a)}
+  }
+ }catch(e){stat('Ошибка распознавания: '+((e&&e.message)||e),3000)}
+ finally{clearTimeout(tm);a.inf=0;if(a.pend&&SA===a){a.pend=0;setTimeout(()=>srvSend(1),0)}}}
+function hisnApply(j,fin,a){
+ const r=j.r||[],k=Math.min(j.k||0,W.length-base);let lastOk=-1,nb=0;
+ for(let x=base;x<=Math.min(W.length-1,Math.max(lastP,base+k)+1);x++)W[x].el.classList.remove('ok','bad','hk');
+ for(const e of r){
+  if(e.i>=k)continue;const w=W[base+e.i];if(!w)continue;
+  if(e.st=='ok'){w.el.classList.add('ok');w.hk=false;w.note='';lastOk=e.i}
+  else if(fin){w.el.classList.add(e.st=='hk'?'hk':'bad');w.hk=e.st=='hk';w.h='';w.note=e.m||'';nb++}
+ }
+ const np=Math.max(base,Math.min(W.length,fin?base+k:base+lastOk+1));
+ lastP=np;setPos(np);
+ if(fin&&nb){play(S.snd);a.mute=Date.now()+700}
+ if(sa>=0&&(np>=W.length||W[np].a!=sa)){const nx=sa+1;sa=-1;stopMic();if(S.seq&&nx<A.length)listen(nx);else summary();return}
+ if(np>=W.length&&!busy)turn()}
+async function srvReady(a){
+ stat('Подключаюсь к серверу…');
+ for(let i=0;i<120&&SA===a;i++){
+  try{const j=await fetch(a.url+'/health',{cache:'no-store'}).then(x=>x.json());if(j.error)throw new Error(j.error);if(j.ok){stat('Слушаю… читайте',2500);return}stat('Сервер загружает модель, подождите…')}
+  catch(e){if(e&&e.message&&!/fetch|network|load failed/i.test(e.message))throw e;if(i>3)throw new Error('сервер не отвечает. Откройте блокнот в Colab и запустите его заново')}
+  await new Promise(r=>setTimeout(r,2000))}}
+async function runSrv(){
+ const cx=(()=>{const A=window.AudioContext||webkitAudioContext;try{return new A({sampleRate:16000})}catch{return new A()}})();cx.resume();
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}catch{cx.close();stopMic();alert('Нет доступа к микрофону. Разрешите его в настройках сайта.');return}
+ if(!on){st.getTracks().forEach(t=>t.stop());cx.close();return}
+ const src=cx.createMediaStreamSource(st),pr=cx.createScriptProcessor(4096,1,1),g=cx.createGain();g.gain.value=0;
+ const a=SA={cx,st,src,pr,g,url:S.srv.replace(/\/+$/,''),ch:[],n:0,sp:0,sil:0,fl:.004,seg:0,inf:0,want:0,sent:0,snapCh:0,pend:0,base:pos};base=pos;lastP=pos;played=0;skipTok=0;lastT=[];lastR=[];
+ pr.onaudioprocess=e=>{
+  const x=e.inputBuffer.getChannelData(0),mu=Date.now()<(a.mute||0);a.ch.push(mu&&a.sp<300?new Float32Array(x.length):new Float32Array(x));a.n+=x.length;
+  let s=0;for(let i=0;i<x.length;i+=4)s+=x[i]*x[i];
+  const rms=Math.sqrt(s/(x.length/4)),ms=x.length/cx.sampleRate*1000;
+  if(!mu&&rms>Math.max(.01,a.fl*3)){a.sp+=ms;a.sil=0;a.want=0}else{if(!mu)a.fl=a.fl*.98+rms*.02;a.sil+=ms}
+  if(a.sp>=500&&a.sil>=700&&!a.want){a.want=1;srvSend(1)}
+  else if(a.sp>=(S.mode=='server'||S.mode=='hisn'?14000:8000)&&!a.want){a.want=1;srvSend(1)}
+  else if((S.mode=='server'||S.mode=='hisn')&&a.sp>=700&&a.sil<700&&!a.inf&&!a.want&&a.n-a.sent>=cx.sampleRate*.35){srvSend(0)}};
+ src.connect(pr);pr.connect(g);g.connect(cx.destination);
+ a.tm=setInterval(()=>{if(SA===a&&a.pend&&!a.inf){a.pend=0;srvSend(1)}},1000);
+ (S.mode=='server'||S.mode=='hisn'?srvReady(a):loadLocal().then(()=>stat('Слушаю… читайте',2500))).catch(e=>{stopMic();stat('Не удалось загрузить распознавание: '+((e&&e.message)||e),8000)})}
+function stopSrv(){const a=SA;SA=null;if(!a)return;clearInterval(a.tm);try{a.pr.disconnect();a.src.disconnect();a.st.getTracks().forEach(t=>t.stop());a.cx.close()}catch{}}
+async function gpuInfo(){
+ try{
+  if(!navigator.gpu)return 'нет (этот браузер не поддерживает WebGPU)';
+  const ad=await navigator.gpu.requestAdapter();
+  if(!ad)return 'не найден';
+  return ad.features.has('shader-f16')?'есть (быстро)':'есть, но без fp16 (медленно)';
+ }catch(e){return 'не удалось проверить'}
+}
+async function showGpu(){
+ const el=document.getElementById('gpu');if(!el)return;
+ const t=await gpuInfo();
+ const warn=(S.mode=='phone'&&t!='есть (быстро)')?' ⚠ Без видеочипа этот режим очень медленный. Для живой проверки используйте «Быстрое (Chrome)».':'';
+ const now=ASRBACK?(ASRBACK=='webgpu'?'видеочип (вариант '+ASRDT+')':'процессор'):'модель ещё не запускалась';
+ const why=(ASRBACK&&ASRBACK!='webgpu'&&ASRNOTE)?' Почему не видеочип: '+ASRNOTE:'';
+ el.textContent='Видеочип телефона: '+t+'. Сейчас распознаёт: '+now+'.'+why+warn;
+}
+let HYB=0;
+function applyHk(tx,base){
+ const raw=tx.split(/\s+/).filter(x=>norm(x));if(!raw.length)return;
+ const T=raw.map(norm),r=align(base,T,false);
+ for(const k in r.pr){
+  const i=+k,w=W[i],word=raw[r.pr[k]];
+  if(!w||!word)continue;
+  const wrong=hk(w.t,word);
+  w.hk=wrong;
+  if(wrong){w.h=word;if(w.el.classList.contains('ok')){w.el.classList.remove('ok');w.el.classList.add('hk')}}
+  else if(w.el.classList.contains('hk')){w.el.classList.remove('hk');w.el.classList.add('ok')}
+ }
+}
+function listen(i){
+ if(on)stopMic();pl={i,n:S.rep};au.src=url(i);au.defaultPlaybackRate=au.playbackRate=S.spd;au.play().catch(()=>{});
+ setPos(first[i],1);const b=$('#pl');if(b){b.textContent='⏸';b.classList.add('on')}}
+function stopAudio(){pl=null;au.pause();const b=$('#pl');if(b){b.textContent='▶';b.classList.remove('on')}}
+au.onended=()=>{
+ if(!pl)return;if(--pl.n>0){au.currentTime=0;au.play();return}
+ const i=pl.i;
+ if(S.self){stopAudio();sa=i;setPos(first[i],1);mic();return}
+ if(S.seq&&i+1<A.length)return listen(i+1);
+ stopAudio()};
+function show(h){const d=$('#dg');d.innerHTML=h;d.open||d.showModal();return d}
+function summary(){
+ const ok=document.querySelectorAll('.w.ok').length,bad=[...document.querySelectorAll('.w.bad,.w.hk')],tot=ok+bad.length;
+ const d=show(`<h3 style="margin:0 0 8px">Итог чтения</h3><p>Слов: ${tot} · верно: ${ok} (${tot?Math.round(ok/tot*100):0}%) · ошибок: ${bad.length}</p>`+(bad.length?'<div class="ar" style="font-size:24px">'+bad.map(e=>`<span class="w" style="${e.getAttribute('style')||''}">${e.innerHTML}</span> `).join('')+'</div>':'<p>Ошибок нет, ма ша Аллах!</p>')+'<p><button id="rs">Сбросить отметки</button> <button id="cl">Закрыть</button></p>');
+ $('#cl').onclick=()=>d.close();$('#rs').onclick=()=>{document.querySelectorAll('.w.ok,.w.bad,.w.hk').forEach(e=>e.classList.remove('ok','bad','hk'));setPos(0,1);d.close()}}
+function settings(){
+ const d=show(`<h3 style="margin:0">Настройки</h3><label>Мусхаф</label><select id="e1">${opt(ED,S.ed)}</select><label>Тема</label><select id="th">${opt([['paper','Бумага'],['dark','Тёмная']],S.th)}</select><label>Звук при ошибке</label><select id="e4">${opt(SN,S.snd)}</select><label>Громкость звука</label><input id="e5" type="range" min="5" max="100" value="${S.vol*100}"><label>Чтец</label><select id="rc">${opt(RC,S.rec)}</select><label>Повторов аята</label><select id="rp">${opt([1,2,3,5,10].map(x=>[x,'×'+x]),S.rep)}</select><label>Скорость</label><select id="sp">${opt([.75,1,1.25,1.5].map(x=>[x,x+'×']),S.spd)}</select><label><input type="checkbox" id="sq" ${S.seq?'checked':''}> подряд</label><label><input type="checkbox" id="sf" ${S.self?'checked':''}> потом читаю сам</label><label>Распознавание</label><select id="md">${opt([['chrome','Быстрое (Chrome)'],['hisn','Точная проверка с огласовками (Colab, новая)'],['server','Сервер Whisper (Colab, старый)'],['phone','На телефоне (медленно)']],S.mode)}</select><label>Адрес сервера (Colab)</label><input id="sv" type="text" value="${S.srv}" placeholder="https://….trycloudflare.com"><div><button id="ck">Проверить сервер</button></div><p id="ckr" class="mu" style="padding:6px 0 0;font-size:13px"></p><label><input type="checkbox" id="hk" ${S.hk?'checked':''}> проверять огласовки</label><label><input type="checkbox" id="db" ${S.dbg?'checked':''}> показывать, что услышала модель</label><p id="gpu" class="mu" style="padding:8px 0 0;font-size:13px"></p><p class="mu" style="padding:4px 0 0;font-size:12px">Версия приложения: 21.12.2026, сборка 15</p><p class="mu" style="padding:8px 0 0;font-size:13px">Шрифты мусхафа: Quran Foundation. Текст: Quran.com, Tanzil. Аудио: everyayah.com.</p><button id="cl">Закрыть</button>`);
+ $('#cl').onclick=()=>d.close();
+ showGpu();$('#e1').onchange=e=>{S.ed=e.target.value;save();if(pg)openPage(pg)};
+ $('#th').onchange=e=>{S.th=e.target.value;save();theme();if(pg)openPage(pg)};$('#e4').onchange=e=>{S.snd=e.target.value;save();play(S.snd)};$('#e5').oninput=e=>{S.vol=e.target.value/100;save()};$('#e5').onchange=()=>play(S.snd);
+ $('#rc').onchange=e=>{S.rec=e.target.value;save()};$('#rp').onchange=e=>{S.rep=+e.target.value;save()};
+ $('#sp').onchange=e=>{S.spd=+e.target.value;save();au.playbackRate=S.spd};$('#sq').onchange=e=>{S.seq=+e.target.checked;save()};$('#sf').onchange=e=>{S.self=+e.target.checked;save()};
+ $('#md').onchange=e=>{S.mode=e.target.value;save();showGpu()};
+ $('#sv').oninput=e=>{let v=e.target.value.trim();if(v&&!/^https?:\/\//.test(v))v='https://'+v;S.srv=v;save()};
+ $('#hk').onchange=e=>{S.hk=+e.target.checked;save()};$('#db').onchange=e=>{S.dbg=+e.target.checked;save()};
+ $('#ck').onclick=async()=>{const r=$('#ckr'),u=S.srv.replace(/\/+$/,'');if(!u){r.textContent='Сначала вставьте адрес сервера';return}r.textContent='Проверяю… (если сервер спал, ждите до 2 минут)';const c=new AbortController(),tm=setTimeout(()=>c.abort(),120000);try{const j=await fetch(u+'/health',{signal:c.signal}).then(x=>x.json());r.textContent=j.ok?'✅ Работает: '+j.model+(j.note?' — '+j.note:''):'⏳ Модель ещё загружается, повторите через минуту'}catch{r.textContent='❌ Не отвечает. Откройте блокнот Colab и запустите его заново'}clearTimeout(tm)}}
+const theme=()=>{document.body.className=S.th=='dark'?'':'paper';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.th=='dark'?'#12261e':'#2f6b4f'};
+{const q=new URLSearchParams(location.search).get('srv');if(q&&/^https:\/\/[\w.-]+$/.test(q)){S.srv=q;S.mode=new URLSearchParams(location.search).get('eng')=='hisn'?'hisn':'server';save();history.replaceState(null,'',location.pathname)}if(S.mode=='hybrid'){S.mode='chrome';save()}}
+{const l0=L('q.last',null);theme();css();l0?openPage(l0.p||SP[l0.s-1]):home()}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+</script></body></html>
